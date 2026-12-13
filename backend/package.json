@@ -6,7 +6,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node src/index.js",
-    "dev": "nodemon src/index.js",
+    "dev": "pnpm run fix && nodemon src/index.js",
     "lint": "eslint .",
     "fix": "eslint . --fix",
     "format": "prettier --write ."
@@ -24,8 +24,10 @@
   "packageManager": "pnpm@12.29.0",
   "type": "module",
   "dependencies": {
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "helmet": "^9.0.0",
     "http-status-codes": "^2.3.0",
     "mongoose": "^9.13.4"
   },
