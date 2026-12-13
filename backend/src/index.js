@@ -1,6 +1,7 @@
 import express from 'express';
-import { PORT } from './config/server-config.js';
 import { StatusCodes } from 'http-status-codes';
+
+import { PORT } from './config/server-config.js';
 
 const app = express();
 
