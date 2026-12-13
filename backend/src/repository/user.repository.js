@@ -1,4 +1,4 @@
-import UserModel from '../schema/user.schema.js';
+import UserModel from '../schema/user.model.js';
 import crudRepository from './crud.repository.js';
 
 const userRepository = {
