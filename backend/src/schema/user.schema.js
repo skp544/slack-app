@@ -1,3 +1,4 @@
+import bcrypt from 'bcrypt';
 import mongoose from 'mongoose';
 
 const userSchema = new mongoose.Schema(
@@ -15,7 +16,8 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, 'Password is required']
+      required: [true, 'Password is required'],
+      minlength: [6, 'Password must be at least 6 characters long']
     },
     username: {
       type: String,
@@ -38,6 +40,15 @@ userSchema.pre('save', function setDefaultAvatar() {
     this.avatar = `https://api.dicebear.com/9.x/bottts/svg?seed=${encodeURIComponent(this.username)}`;
   }
 });
+
+userSchema.pre('save', async function hashPassword() {
+  if (!this.isModified('password')) return;
+  this.password = await bcrypt.hash(this.password, 10);
+});
+
+userSchema.methods.comparePassword = function comparePassword(plainPassword) {
+  return bcrypt.compare(plainPassword, this.password);
+};
 
 const UserModel = mongoose.model('User', userSchema);
 

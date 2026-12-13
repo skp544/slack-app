@@ -8,7 +8,8 @@ const userRepository = {
 
   getUserByEmail: (email) => UserModel.findOne({ email }),
 
-  getUserByUsername: (username) => UserModel.findOne({ username })
+  getUserByUsername: (username) =>
+    UserModel.findOne({ username }).select('-password')
 };
 
 export default userRepository;
