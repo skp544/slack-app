@@ -1,100 +1,38 @@
-import { StatusCodes } from 'http-status-codes';
-
-import UserModel from '../schema/user.model.js';
 import WorkspaceModel from '../schema/workspace.model.js';
-import ClientError from '../utils//errors/client.error.js';
-import channelRepository from './channel.repository.js';
 import crudRepository from './crud.repository.js';
 
+// Repository methods only run queries. They return null when nothing matches,
+// and the service layer decides whether that is an error.
 const workspaceRepository = {
   ...crudRepository(WorkspaceModel),
 
-  // Returns null when no workspace has this name; the service decides
-  // whether that is an error
   getWorkspaceByName: (name) => WorkspaceModel.findOne({ name }),
 
   getWorkspaceByJoinCode: (joinCode) => WorkspaceModel.findOne({ joinCode }),
 
-  addMemberToWorkspace: async (workspaceId, memberId, role) => {
-    const workspace = await WorkspaceModel.findById(workspaceId);
+  getWorkspaceDetailsById: (workspaceId) =>
+    WorkspaceModel.findById(workspaceId).populate('channels'),
 
-    if (!workspace) {
-      throw new ClientError({
-        explanation: 'Invalid data sent from client',
-        message: 'Workspace not found',
-        statusCode: StatusCodes.NOT_FOUND
-      });
-    }
+  // Returns null if the workspace doesn't exist or the member is already in it
+  addMemberToWorkspace: (workspaceId, memberId, role) =>
+    WorkspaceModel.findOneAndUpdate(
+      { _id: workspaceId, 'members.memberId': { $ne: memberId } },
+      { $push: { members: { memberId, role } } },
+      { returnDocument: 'after', runValidators: true }
+    ),
 
-    const isValidUser = await UserModel.findById(memberId);
+  addChannelToWorkspace: (workspaceId, channelId) =>
+    WorkspaceModel.findByIdAndUpdate(
+      workspaceId,
+      { $addToSet: { channels: channelId } },
+      { returnDocument: 'after' }
+    ).populate('channels'),
 
-    if (!isValidUser) {
-      throw new ClientError({
-        explanation: 'Invalid data sent from the client',
-        message: 'User not found',
-        statusCode: StatusCodes.NOT_FOUND
-      });
-    }
-
-    const isMemberAlreadyPartOfWorkspace = workspace.members.find((member) =>
-      member.memberId.equals(memberId)
-    );
-
-    if (isMemberAlreadyPartOfWorkspace) {
-      throw new ClientError({
-        explanation: 'Invalid data sent from the client',
-        message: 'User already exists in the workspace',
-        statusCode: StatusCodes.FORBIDDEN
-      });
-    }
-
-    workspace.members.push({ memberId, role });
-
-    await workspace.save();
-
-    return workspace;
-  },
-
-  addChannelToWorkspace: async (workspaceId, channelName) => {
-    const workspace =
-      await WorkspaceModel.findById(workspaceId).populate('channels');
-
-    if (!workspace) {
-      throw new ClientError({
-        explanation: 'Invalid data sent from client',
-        message: 'Workspace not found',
-        statusCode: StatusCodes.NOT_FOUND
-      });
-    }
-
-    const isChannelAlreadyPartOfWorkspace = workspace.channels.find(
-      (channel) => channel.name === channelName
-    );
-
-    if (isChannelAlreadyPartOfWorkspace) {
-      throw new ClientError({
-        explanation: 'Invalid data sent from client',
-        message: 'Channel already part of workspace',
-        statusCode: StatusCodes.FORBIDDEN
-      });
-    }
-
-    const channel = await channelRepository.create({ name: channelName });
-
-    workspace.channels.push(channel);
-
-    await workspace.save();
-
-    return workspace;
-  },
-
-  fetchAllWorkspaceByMemberId: async (memberId) => {
-    const workspaces = await WorkspaceModel.find({
-      'members.memberId': memberId
-    }).populate('members.memberId', 'username email avatar');
-
-    return workspaces;
-  }
+  fetchAllWorkspaceByMemberId: (memberId) =>
+    WorkspaceModel.find({ 'members.memberId': memberId }).populate(
+      'members.memberId',
+      'username email avatar'
+    )
 };
 
 export default workspaceRepository;
