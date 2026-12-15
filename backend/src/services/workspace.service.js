@@ -1,9 +1,9 @@
 import { StatusCodes } from 'http-status-codes';
-import { v4 as uuid } from 'uuid';
 
 import channelRepository from '../repository/channel.repository.js';
 import userRepository from '../repository/user.repository.js';
 import workspaceRepository from '../repository/workspace.repository.js';
+import { generateJoinCode } from '../utils/common/join-code.js';
 import ClientError from '../utils/errors/client.error.js';
 
 const notFoundError = (message) =>
@@ -79,24 +79,51 @@ export const addChannelToWorkspaceService = async (
   );
 };
 
+const workspaceNameTakenError = () =>
+  new ClientError({
+    explanation: 'Invalid data sent from client',
+    message: 'Workspace with this name already presents choose different name',
+    statusCode: StatusCodes.FORBIDDEN
+  });
+
+// Join codes are random, so two workspaces can occasionally get the same one.
+// The unique index rejects the second, and we retry with a new code.
+const createWorkspaceWithJoinCode = async (data, attempts = 5) => {
+  try {
+    return await workspaceRepository.create({
+      ...data,
+      joinCode: generateJoinCode()
+    });
+  } catch (err) {
+    // Mongoose may wrap the duplicate key error, leaving the details on cause
+    const dupError = err.cause ?? err;
+
+    if (dupError.code === 11000) {
+      if (dupError.keyPattern?.name) {
+        throw workspaceNameTakenError();
+      }
+
+      if (dupError.keyPattern?.joinCode && attempts > 1) {
+        return createWorkspaceWithJoinCode(data, attempts - 1);
+      }
+    }
+
+    throw err;
+  }
+};
+
 export const createWorkspaceService = async (workspaceData) => {
   const workspaceNameExists = await workspaceRepository.getWorkspaceByName(
     workspaceData.name
   );
 
   if (workspaceNameExists) {
-    throw new ClientError({
-      explanation: 'Invalid data sent from client',
-      message:
-        'Workspace with this name already presents choose different name',
-      statusCode: StatusCodes.FORBIDDEN
-    });
+    throw workspaceNameTakenError();
   }
 
-  const workspace = await workspaceRepository.create({
+  const workspace = await createWorkspaceWithJoinCode({
     name: workspaceData.name,
-    description: workspaceData.description,
-    joinCode: uuid()
+    description: workspaceData.description
   });
 
   await addMemberToWorkspaceService(

@@ -27,7 +27,9 @@ const workspaceSchema = new mongoose.Schema(
     ],
     joinCode: {
       type: String,
-      required: [true, 'Join code is required']
+      required: [true, 'Join code is required'],
+      unique: true,
+      uppercase: true
     },
     channels: [
       {
