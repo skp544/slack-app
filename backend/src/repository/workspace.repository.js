@@ -9,33 +9,11 @@ import crudRepository from './crud.repository.js';
 const workspaceRepository = {
   ...crudRepository(WorkspaceModel),
 
-  getWorkspaceByName: async (name) => {
-    const workspace = await WorkspaceModel.findOne({ name });
+  // Returns null when no workspace has this name; the service decides
+  // whether that is an error
+  getWorkspaceByName: (name) => WorkspaceModel.findOne({ name }),
 
-    if (!workspace) {
-      throw new ClientError({
-        explanation: 'Invalid data sent from client',
-        message: 'Workspace not found',
-        statusCode: StatusCodes.NOT_FOUND
-      });
-    }
-
-    return workspace;
-  },
-
-  getWorkspaceByJoinCode: async (joinCode) => {
-    const workspace = await WorkspaceModel.findOne({ joinCode });
-
-    if (!workspace) {
-      throw new ClientError({
-        explanation: 'Invalid data sent from client',
-        message: 'Workspace not found',
-        statusCode: StatusCodes.NOT_FOUND
-      });
-    }
-
-    return workspace;
-  },
+  getWorkspaceByJoinCode: (joinCode) => WorkspaceModel.findOne({ joinCode }),
 
   addMemberToWorkspace: async (workspaceId, memberId, role) => {
     const workspace = await WorkspaceModel.findById(workspaceId);
@@ -58,8 +36,8 @@ const workspaceRepository = {
       });
     }
 
-    const isMemberAlreadyPartOfWorkspace = workspace.members.find(
-      (member) => member.memberId === memberId
+    const isMemberAlreadyPartOfWorkspace = workspace.members.find((member) =>
+      member.memberId.equals(memberId)
     );
 
     if (isMemberAlreadyPartOfWorkspace) {

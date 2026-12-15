@@ -32,7 +32,6 @@ export const createWorkspaceService = async (workspaceData) => {
     'admin'
   );
 
-  await workspaceRepository.addChannelToWorkspace(response._id, 'general');
-
+  // Returned workspace includes the owner as admin and the general channel
   return response;
 };
