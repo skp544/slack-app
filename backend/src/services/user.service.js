@@ -39,16 +39,21 @@ export const signupService = async (data) => {
   }
 };
 
+// Same error for unknown email and wrong password, so it doesn't reveal
+// which emails are registered
+const invalidCredentialsError = () =>
+  new ClientError({
+    explanation: 'Invalid data sent by client',
+    message: 'Invalid email or password',
+    statusCode: StatusCodes.UNAUTHORIZED
+  });
+
 export const signinService = async (data) => {
   try {
     const user = await userRepository.getUserByEmail(data.email);
 
     if (!user) {
-      throw new ClientError({
-        explanation: 'Invalid data send by client',
-        message: 'No registered user found by email',
-        statusCode: StatusCodes.NOT_FOUND
-      });
+      throw invalidCredentialsError();
     }
 
     // match the password  with the hash password
@@ -56,11 +61,7 @@ export const signinService = async (data) => {
     const isMatch = user.comparePassword(data.password);
 
     if (!isMatch) {
-      throw new ClientError({
-        explanation: 'Invalid data sent by client',
-        message: 'Invalid password, please try again',
-        statusCode: StatusCodes.BAD_REQUEST
-      });
+      throw invalidCredentialsError();
     }
 
     return {
