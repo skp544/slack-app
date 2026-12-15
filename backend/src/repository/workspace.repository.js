@@ -3,6 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 import UserModel from '../schema/user.model.js';
 import WorkspaceModel from '../schema/workspace.model.js';
 import ClientError from '../utils//errors/client.error.js';
+import channelRepository from './channel.repository.js';
 import crudRepository from './crud.repository.js';
 
 const workspaceRepository = {
@@ -76,9 +77,46 @@ const workspaceRepository = {
     return workspace;
   },
 
-  addChannelToWorkspace: () => {},
+  addChannelToWorkspace: async (workspaceId, channelName) => {
+    const workspace =
+      await WorkspaceModel.findById(workspaceId).populate('channels');
 
-  fetchAllWorkspaceByMemberId: () => {}
+    if (!workspace) {
+      throw new ClientError({
+        explanation: 'Invalid data sent from client',
+        message: 'Workspace not found',
+        statusCode: StatusCodes.NOT_FOUND
+      });
+    }
+
+    const isChannelAlreadyPartOfWorkspace = workspace.channels.find(
+      (channel) => channel.name === channelName
+    );
+
+    if (isChannelAlreadyPartOfWorkspace) {
+      throw new ClientError({
+        explanation: 'Invalid data sent from client',
+        message: 'Channel already part of workspace',
+        statusCode: StatusCodes.FORBIDDEN
+      });
+    }
+
+    const channel = await channelRepository.create({ name: channelName });
+
+    workspace.channels.push(channel);
+
+    await workspace.save();
+
+    return workspace;
+  },
+
+  fetchAllWorkspaceByMemberId: async (memberId) => {
+    const workspaces = await WorkspaceModel.find({
+      'members.memberId': memberId
+    }).populate('members.memberId', 'username email avatar');
+
+    return workspaces;
+  }
 };
 
 export default workspaceRepository;
