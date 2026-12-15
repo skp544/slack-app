@@ -4,8 +4,6 @@ import crudRepository from './crud.repository.js';
 const userRepository = {
   ...crudRepository(UserModel),
 
-  getAll: () => UserModel.find().select('-password'),
-
   getUserByEmail: (email) => UserModel.findOne({ email }),
 
   getUserByUsername: (username) =>
