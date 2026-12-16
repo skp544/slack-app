@@ -186,3 +186,27 @@ export const deleteWorkspaceService = async (workspaceId, userId) => {
     throw err;
   }
 };
+
+export const getWorkspaceService = async (workspaceId, userId) => {
+  try {
+    const workspace = await workspaceRepository.getById(workspaceId);
+
+    if (!workspace) throw notFoundError('Workspace not found');
+
+    // memberId is an ObjectId while userId is a string, so compare as strings
+    const isAllowed = isUserMemberOfWorkspace(workspace, userId);
+
+    if (!isAllowed)
+      throw new ClientError({
+        explanation: 'Invalid data sent from client',
+        message: 'You are not authorized to view this workspace',
+        statusCode: StatusCodes.FORBIDDEN
+      });
+
+    return workspace;
+  } catch (err) {
+    console.log('delete workspace  service error', err);
+
+    throw err;
+  }
+};
