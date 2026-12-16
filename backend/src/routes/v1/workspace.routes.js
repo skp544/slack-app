@@ -2,6 +2,7 @@ import { Router } from 'express';
 
 import {
   createWorkspace,
+  deleteWorkspace,
   getWorkspaceUserIsMemberOf
 } from '../../controllers/workspace.controller.js';
 import { isAuthenticated } from '../../middlewares/auth.middleware.js';
@@ -18,5 +19,7 @@ workspaceRouter.post(
 );
 
 workspaceRouter.get('/', isAuthenticated, getWorkspaceUserIsMemberOf);
+
+workspaceRouter.delete('/:workspaceId', isAuthenticated, deleteWorkspace);
 
 export default workspaceRouter;

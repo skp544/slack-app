@@ -2,6 +2,7 @@ import { StatusCodes } from 'http-status-codes';
 
 import {
   createWorkspaceService,
+  deleteWorkspaceService,
   getWorkspaceUserIsMemberOfService
 } from '../services/workspace.service.js';
 import {
@@ -40,6 +41,29 @@ export const getWorkspaceUserIsMemberOf = async (req, res) => {
     return res
       .status(StatusCodes.OK)
       .json(successResponse(response, 'Workspace fetched successfully!'));
+  } catch (err) {
+    console.log('Error in workspace controller: ', err);
+
+    if (err.statusCode) {
+      return res.status(err.statusCode).json(customErrorResponse(err));
+    }
+
+    return res
+      .status(StatusCodes.INTERNAL_SERVER_ERROR)
+      .json(internalServerErrorResponse(err));
+  }
+};
+
+export const deleteWorkspace = async (req, res) => {
+  try {
+    const response = await deleteWorkspaceService(
+      req.params.workspaceId,
+      req.user
+    );
+
+    return res
+      .status(StatusCodes.OK)
+      .json(successResponse(response, 'Workspace deleted successfully'));
   } catch (err) {
     console.log('Error in workspace controller: ', err);
 

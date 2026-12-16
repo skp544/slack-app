@@ -144,5 +144,37 @@ export const getWorkspaceUserIsMemberOfService = async (userId) => {
     return response;
   } catch (err) {
     console.log('Get workspace user is number of the service error', err);
+
+    throw err;
+  }
+};
+
+export const deleteWorkspaceService = async (workspaceId, userId) => {
+  try {
+    const workspace = await workspaceRepository.getById(workspaceId);
+
+    if (!workspace) throw notFoundError('Workspace not found');
+
+    // memberId is an ObjectId while userId is a string, so compare as strings
+    const isAllowed = workspace.members.find(
+      (member) =>
+        member.memberId.toString() === userId.toString() &&
+        member.role === 'admin'
+    );
+
+    if (!isAllowed)
+      throw new ClientError({
+        explanation: 'Invalid data sent from client',
+        message: 'You are not authorized to delete this workspace',
+        statusCode: StatusCodes.FORBIDDEN
+      });
+
+    await channelRepository.deleteManyChannels(workspace.channels);
+
+    return await workspaceRepository.delete(workspaceId);
+  } catch (err) {
+    console.log('delete workspace  service error', err);
+
+    throw err;
   }
 };
