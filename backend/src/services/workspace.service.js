@@ -25,70 +25,18 @@ const isUserMemberOfWorkspace = (workspace, userId) =>
     (member) => member.memberId.toString() === userId.toString()
   );
 
-export const addMemberToWorkspaceService = async (
-  workspaceId,
-  memberId,
-  role
-) => {
+const assertUserIsWorkspaceAdmin = async (workspaceId, userId, message) => {
   const workspace = await workspaceRepository.getById(workspaceId);
 
-  if (!workspace) {
-    throw notFoundError('Workspace not found');
-  }
+  if (!workspace) throw notFoundError('Workspace not found');
 
-  const user = await userRepository.getById(memberId);
-
-  if (!user) {
-    throw notFoundError('User not found');
-  }
-
-  const updatedWorkspace = await workspaceRepository.addMemberToWorkspace(
-    workspaceId,
-    memberId,
-    role
-  );
-
-  // null here means the member is already part of the workspace
-  if (!updatedWorkspace) {
+  if (!isUserAdminOfWorkspace(workspace, userId)) {
     throw new ClientError({
       explanation: 'Invalid data sent from client',
-      message: 'User already exists in the workspace',
+      message,
       statusCode: StatusCodes.FORBIDDEN
     });
   }
-
-  return updatedWorkspace;
-};
-
-export const addChannelToWorkspaceService = async (
-  workspaceId,
-  channelName
-) => {
-  const workspace =
-    await workspaceRepository.getWorkspaceDetailsById(workspaceId);
-
-  if (!workspace) {
-    throw notFoundError('Workspace not found');
-  }
-
-  const isChannelAlreadyPartOfWorkspace = workspace.channels.some(
-    (channel) => channel.name === channelName
-  );
-
-  if (isChannelAlreadyPartOfWorkspace) {
-    throw new ClientError({
-      explanation: 'Invalid data sent from client',
-      message: 'Channel already part of workspace',
-      statusCode: StatusCodes.FORBIDDEN
-    });
-  }
-
-  const channel = await channelRepository.create({ name: channelName });
-
-  return await workspaceRepository.addChannelToWorkspace(
-    workspaceId,
-    channel._id
-  );
 };
 
 const workspaceNameTakenError = () =>
@@ -205,8 +153,166 @@ export const getWorkspaceService = async (workspaceId, userId) => {
 
     return workspace;
   } catch (err) {
-    console.log('delete workspace  service error', err);
+    console.log('get workspace  service error', err);
 
     throw err;
   }
+};
+
+export const getWorkspaceByJoinCodeService = async (joinCode, userId) => {
+  try {
+    const workspace =
+      await workspaceRepository.getWorkspaceByJoinCode(joinCode);
+
+    if (!workspace) throw notFoundError('Workspace not found');
+
+    const isMember = isUserMemberOfWorkspace(workspace, userId);
+
+    if (!isMember)
+      throw new ClientError({
+        explanation: 'Invalid data sent from client',
+        message: 'You are not authorized to view this workspace',
+        statusCode: StatusCodes.FORBIDDEN
+      });
+
+    return workspace;
+  } catch (err) {
+    console.log('get workspace joincode   service error', err);
+
+    throw err;
+  }
+};
+
+export const updateWorkspaceService = async (
+  workspaceId,
+  workspaceData,
+  userId
+) => {
+  try {
+    const workspace = await workspaceRepository.getById(workspaceId);
+
+    if (!workspace) throw notFoundError('Workspace not found');
+
+    const isAllowed = isUserAdminOfWorkspace(workspace, userId);
+
+    if (!isAllowed)
+      throw new ClientError({
+        explanation: 'Invalid data sent from client',
+        message: 'You are not authorized to update the workspace',
+        statusCode: StatusCodes.FORBIDDEN
+      });
+
+    const updatedWorkspace = await workspaceRepository.update(
+      workspaceId,
+      workspaceData
+    );
+
+    return updatedWorkspace;
+  } catch (err) {
+    console.log('update workspace    service error', err);
+
+    // Renaming to a name another workspace already uses
+    if (err.code === 11000 && err.keyPattern?.name) {
+      throw workspaceNameTakenError();
+    }
+
+    throw err;
+  }
+};
+
+export const addMemberToWorkspaceService = async (
+  workspaceId,
+  memberId,
+  role
+) => {
+  const workspace = await workspaceRepository.getById(workspaceId);
+
+  if (!workspace) {
+    throw notFoundError('Workspace not found');
+  }
+
+  const user = await userRepository.getById(memberId);
+
+  if (!user) {
+    throw notFoundError('User not found');
+  }
+
+  const updatedWorkspace = await workspaceRepository.addMemberToWorkspace(
+    workspaceId,
+    memberId,
+    role
+  );
+
+  // null here means the member is already part of the workspace
+  if (!updatedWorkspace) {
+    throw new ClientError({
+      explanation: 'Invalid data sent from client',
+      message: 'User already exists in the workspace',
+      statusCode: StatusCodes.FORBIDDEN
+    });
+  }
+
+  return updatedWorkspace;
+};
+
+export const addChannelToWorkspaceService = async (
+  workspaceId,
+  channelName
+) => {
+  const workspace =
+    await workspaceRepository.getWorkspaceDetailsById(workspaceId);
+
+  if (!workspace) {
+    throw notFoundError('Workspace not found');
+  }
+
+  const isChannelAlreadyPartOfWorkspace = workspace.channels.some(
+    (channel) => channel.name === channelName
+  );
+
+  if (isChannelAlreadyPartOfWorkspace) {
+    throw new ClientError({
+      explanation: 'Invalid data sent from client',
+      message: 'Channel already part of workspace',
+      statusCode: StatusCodes.FORBIDDEN
+    });
+  }
+
+  const channel = await channelRepository.create({ name: channelName });
+
+  return await workspaceRepository.addChannelToWorkspace(
+    workspaceId,
+    channel._id
+  );
+};
+
+// Same as addMemberToWorkspaceService, but only a workspace admin may call it.
+// The unchecked version stays for internal use, e.g. making the owner an admin.
+export const addMemberToWorkspaceAsAdminService = async (
+  workspaceId,
+  memberId,
+  role,
+  requesterId
+) => {
+  await assertUserIsWorkspaceAdmin(
+    workspaceId,
+    requesterId,
+    'You are not authorized to add members to this workspace'
+  );
+
+  return await addMemberToWorkspaceService(workspaceId, memberId, role);
+};
+
+export const addChannelToWorkspaceAsAdminService = async (
+  workspaceId,
+  channelName,
+  requesterId
+) => {
+  await assertUserIsWorkspaceAdmin(
+    workspaceId,
+    requesterId,
+    'You are not authorized to add channels to this workspace'
+  );
+
+  return await addChannelToWorkspaceService(workspaceId, channelName);
 };

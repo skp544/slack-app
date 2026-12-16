@@ -1,13 +1,22 @@
 import { Router } from 'express';
 
 import {
+  addChannelToWorkspace,
+  addMemberToWorkspace,
   createWorkspace,
   deleteWorkspace,
   getWorkspace,
-  getWorkspaceUserIsMemberOf
+  getWorkspaceByJoinCode,
+  getWorkspaceUserIsMemberOf,
+  updateWorkspace
 } from '../../controllers/workspace.controller.js';
 import { isAuthenticated } from '../../middlewares/auth.middleware.js';
-import { createWorkspaceSchema } from '../../validators/workspace.schema.js';
+import {
+  addChannelToWorkspaceSchema,
+  addMemberToWorkspaceSchema,
+  createWorkspaceSchema,
+  updateWorkspaceSchema
+} from '../../validators/workspace.schema.js';
 import { validate } from '../../validators/zod-validator.js';
 
 const workspaceRouter = Router();
@@ -20,6 +29,30 @@ workspaceRouter.post(
 );
 
 workspaceRouter.get('/', isAuthenticated, getWorkspaceUserIsMemberOf);
+
+// Must be registered before '/:workspaceId' so 'join' isn't read as an id
+workspaceRouter.get('/join/:joinCode', isAuthenticated, getWorkspaceByJoinCode);
+
+workspaceRouter.put(
+  '/:workspaceId',
+  isAuthenticated,
+  validate(updateWorkspaceSchema),
+  updateWorkspace
+);
+
+workspaceRouter.post(
+  '/:workspaceId/members',
+  isAuthenticated,
+  validate(addMemberToWorkspaceSchema),
+  addMemberToWorkspace
+);
+
+workspaceRouter.post(
+  '/:workspaceId/channels',
+  isAuthenticated,
+  validate(addChannelToWorkspaceSchema),
+  addChannelToWorkspace
+);
 
 workspaceRouter.delete('/:workspaceId', isAuthenticated, deleteWorkspace);
 
