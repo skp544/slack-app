@@ -13,6 +13,18 @@ const notFoundError = (message) =>
     statusCode: StatusCodes.NOT_FOUND
   });
 
+const isUserAdminOfWorkspace = (workspace, userId) =>
+  workspace.members.find(
+    (member) =>
+      member.memberId.toString() === userId.toString() &&
+      member.role === 'admin'
+  );
+
+const isUserMemberOfWorkspace = (workspace, userId) =>
+  workspace.members.find(
+    (member) => member.memberId.toString() === userId.toString()
+  );
+
 export const addMemberToWorkspaceService = async (
   workspaceId,
   memberId,
@@ -156,11 +168,7 @@ export const deleteWorkspaceService = async (workspaceId, userId) => {
     if (!workspace) throw notFoundError('Workspace not found');
 
     // memberId is an ObjectId while userId is a string, so compare as strings
-    const isAllowed = workspace.members.find(
-      (member) =>
-        member.memberId.toString() === userId.toString() &&
-        member.role === 'admin'
-    );
+    const isAllowed = isUserAdminOfWorkspace(workspace, userId);
 
     if (!isAllowed)
       throw new ClientError({
