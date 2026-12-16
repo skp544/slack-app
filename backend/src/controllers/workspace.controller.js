@@ -1,6 +1,9 @@
 import { StatusCodes } from 'http-status-codes';
 
-import { createWorkspaceService } from '../services/workspace.service.js';
+import {
+  createWorkspaceService,
+  getWorkspaceUserIsMemberOfService
+} from '../services/workspace.service.js';
 import {
   customErrorResponse,
   internalServerErrorResponse,
@@ -17,6 +20,26 @@ export const createWorkspace = async (req, res) => {
     return res
       .status(StatusCodes.CREATED)
       .json(successResponse(response, 'workspace created successfully'));
+  } catch (err) {
+    console.log('Error in workspace controller: ', err);
+
+    if (err.statusCode) {
+      return res.status(err.statusCode).json(customErrorResponse(err));
+    }
+
+    return res
+      .status(StatusCodes.INTERNAL_SERVER_ERROR)
+      .json(internalServerErrorResponse(err));
+  }
+};
+
+export const getWorkspaceUserIsMemberOf = async (req, res) => {
+  try {
+    const response = await getWorkspaceUserIsMemberOfService(req.user);
+
+    return res
+      .status(StatusCodes.OK)
+      .json(successResponse(response, 'Workspace fetched successfully!'));
   } catch (err) {
     console.log('Error in workspace controller: ', err);
 

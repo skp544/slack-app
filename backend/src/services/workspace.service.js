@@ -135,3 +135,14 @@ export const createWorkspaceService = async (workspaceData) => {
   // Returned workspace includes the owner as admin and the general channel
   return await addChannelToWorkspaceService(workspace._id, 'general');
 };
+
+export const getWorkspaceUserIsMemberOfService = async (userId) => {
+  try {
+    const response =
+      await workspaceRepository.fetchAllWorkspaceByMemberId(userId);
+
+    return response;
+  } catch (err) {
+    console.log('Get workspace user is number of the service error', err);
+  }
+};
