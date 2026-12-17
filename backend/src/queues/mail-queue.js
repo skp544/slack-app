@@ -1,10 +1,9 @@
-import Queue from 'bull';
+import { Queue } from 'bullmq';
 
-import { REDIS_HOST, REDIS_PORT } from '../config/server-config.js';
+import { redisConfig } from '../config/redis-config.js';
 
-export default new Queue('mailQueue', {
-  redis: {
-    host: REDIS_HOST,
-    port: REDIS_PORT
-  }
+export const MAIL_QUEUE_NAME = 'mailQueue';
+
+export default new Queue(MAIL_QUEUE_NAME, {
+  connection: redisConfig
 });
