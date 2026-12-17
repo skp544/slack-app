@@ -1,3 +1,5 @@
+import './processors/mail-processor.js';
+
 import app from './app.js';
 import connectDB from './config/db-config.js';
 import { PORT } from './config/server-config.js';

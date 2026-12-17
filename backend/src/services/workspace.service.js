@@ -1,9 +1,11 @@
 import { StatusCodes } from 'http-status-codes';
 
+import { addEmailToMailQueue } from '../producers/mail-queue-producer.js';
 import channelRepository from '../repository/channel.repository.js';
 import userRepository from '../repository/user.repository.js';
 import workspaceRepository from '../repository/workspace.repository.js';
 import { generateJoinCode } from '../utils/common/join-code.js';
+import { workspaceJoinMail } from '../utils/common/mail-object.js';
 import ClientError from '../utils/errors/client.error.js';
 
 const notFoundError = (message) =>
@@ -24,6 +26,13 @@ export const isUserMemberOfWorkspace = (workspace, userId) =>
   workspace.members.find(
     (member) => member.memberId.toString() === userId.toString()
   );
+
+const userAlreadyInWorkspaceError = () =>
+  new ClientError({
+    explanation: 'Invalid data sent from client',
+    message: 'User already exists in the workspace',
+    statusCode: StatusCodes.FORBIDDEN
+  });
 
 const assertUserIsWorkspaceAdmin = async (workspaceId, userId, message) => {
   const workspace = await workspaceRepository.getById(workspaceId);
@@ -237,20 +246,23 @@ export const addMemberToWorkspaceService = async (
     throw notFoundError('User not found');
   }
 
+  if (isUserMemberOfWorkspace(workspace, memberId)) {
+    throw userAlreadyInWorkspaceError();
+  }
+
   const updatedWorkspace = await workspaceRepository.addMemberToWorkspace(
     workspaceId,
     memberId,
     role
   );
 
-  // null here means the member is already part of the workspace
+  // The repository filters out existing members atomically, so null here
+  // means a concurrent request added this member after the check above.
   if (!updatedWorkspace) {
-    throw new ClientError({
-      explanation: 'Invalid data sent from client',
-      message: 'User already exists in the workspace',
-      statusCode: StatusCodes.FORBIDDEN
-    });
+    throw userAlreadyInWorkspaceError();
   }
+
+  addEmailToMailQueue({ ...workspaceJoinMail(workspace.name), to: user.email });
 
   return updatedWorkspace;
 };
