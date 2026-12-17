@@ -20,7 +20,7 @@ const isUserAdminOfWorkspace = (workspace, userId) =>
       member.role === 'admin'
   );
 
-const isUserMemberOfWorkspace = (workspace, userId) =>
+export const isUserMemberOfWorkspace = (workspace, userId) =>
   workspace.members.find(
     (member) => member.memberId.toString() === userId.toString()
   );
@@ -278,7 +278,10 @@ export const addChannelToWorkspaceService = async (
     });
   }
 
-  const channel = await channelRepository.create({ name: channelName });
+  const channel = await channelRepository.create({
+    name: channelName,
+    workspaceId
+  });
 
   return await workspaceRepository.addChannelToWorkspace(
     workspaceId,

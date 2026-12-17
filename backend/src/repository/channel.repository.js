@@ -9,7 +9,10 @@ const channelRepository = {
       _id: {
         $in: channelIds
       }
-    })
+    }),
+
+  getChannelWithWorkspaceDetails: (channelId) =>
+    ChannelModel.findById(channelId).populate('workspaceId')
 };
 
 export default channelRepository;
