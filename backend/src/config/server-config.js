@@ -11,3 +11,13 @@ export const PROD_DB_URL = process.env.PROD_DB_URL;
 export const JWT_SECRET = process.env.JWT_SECRET;
 
 export const JWT_EXPIRY = process.env.JWT_EXPIRY || '1d';
+
+export const MAIL_HOST = process.env.MAIL_HOST || 'localhost';
+
+export const MAIL_PORT = Number(process.env.MAIL_PORT) || 1025;
+
+export const MAIL_SECURE = process.env.MAIL_SECURE === 'true';
+
+export const MAIL_PASSWORD = process.env.MAIL_PASSWORD;
+
+export const MAIL_ID = process.env.MAIL_ID;
