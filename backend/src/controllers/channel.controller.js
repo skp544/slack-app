@@ -1,6 +1,6 @@
 import { StatusCodes } from 'http-status-codes';
 
-import { getChannelByIdService } from '../services/channel.service';
+import { getChannelByIdService } from '../services/channel.service.js';
 import {
   customErrorResponse,
   internalServerErrorResponse,

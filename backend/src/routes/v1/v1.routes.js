@@ -10,6 +10,6 @@ v1Router.use('/users', userRouter);
 
 v1Router.use('/workspace', workspaceRouter);
 
-v1Router.use('/channel', channelRouter);
+v1Router.use('/channels', channelRouter);
 
 export default v1Router;
