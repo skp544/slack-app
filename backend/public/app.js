@@ -121,6 +121,7 @@ onSubmit('signin-form', async (form, data) => {
   localStorage.setItem('user', JSON.stringify(state.user));
   form.reset();
   renderAuth();
+  socket.connect();
   await loadWorkspaces();
 });
 
@@ -128,6 +129,7 @@ $('signout-btn').addEventListener('click', () => {
   localStorage.removeItem('token');
   localStorage.removeItem('user');
   state.token = state.user = state.workspace = state.channel = null;
+  socket.disconnect();
   renderAuth();
   renderWorkspaces([]);
   selectWorkspace(null);
@@ -358,14 +360,12 @@ $('composer').addEventListener('submit', (e) => {
 
   const payload = {
     body,
-    channelId: state.channel._id,
-    senderId: state.user.id,
-    workspaceId: state.workspace._id
+    channelId: state.channel._id
   };
 
   socket.emit(NEW_MESSAGE_EVENT, payload, (res) => {
     log(`socket ack ${NEW_MESSAGE_EVENT}`, res?.success, res);
-    if (!res?.success) return;
+    if (!res?.success) return alert(res?.message || 'Message failed');
     appendMessage(res.data);
   });
   input.value = '';
@@ -375,7 +375,13 @@ $('composer').addEventListener('submit', (e) => {
 
 // Messages arrive via the channel room (joinChannel). There is no leave handler yet,
 // so the channel check in the listener below still matters after switching channels.
-const socket = io();
+// The JWT goes in the handshake; the server rejects the connection without a valid one.
+// autoConnect is off so we only connect once signed in, and `auth` as a function
+// means reconnects always send the current token.
+const socket = io({
+  autoConnect: false,
+  auth: (cb) => cb({ token: state.token })
+});
 
 socket.on('connect', () => {
   $('socket-pill').textContent = 'socket: on';
@@ -389,6 +395,12 @@ socket.on('disconnect', () => {
   $('socket-pill').classList.remove('on');
 });
 
+socket.on('connect_error', (err) => {
+  $('socket-pill').textContent = `socket: ${err.message}`;
+  $('socket-pill').classList.remove('on');
+  log('socket connect_error', false, { message: err.message });
+});
+
 socket.on(NEW_MESSAGE_RECEIVED_EVENT, (m) => {
   log(`socket event ${NEW_MESSAGE_RECEIVED_EVENT}`, true, m);
   if (!state.channel || m.channelId !== state.channel._id) return;
@@ -399,6 +411,7 @@ socket.on(NEW_MESSAGE_RECEIVED_EVENT, (m) => {
 
 renderAuth();
 if (state.token) {
+  socket.connect();
   loadWorkspaces().catch(() => {
     // token expired or invalid
     $('signout-btn').click();
