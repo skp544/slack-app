@@ -31,7 +31,9 @@ export function MessageList({
 
   const containerRef = useRef<HTMLDivElement>(null)
   const stickToBottom = useRef(true)
-  const prev = useRef({ firstId: "", lastId: "", height: 0 })
+  const prev = useRef({ firstId: "", lastId: "" })
+  // List height at the moment "Load older" was clicked (see loadOlder)
+  const heightBeforeLoad = useRef(0)
 
   // Keep the view where the user expects it:
   //  - first load / new message while at the bottom (or my own): scroll down
@@ -42,10 +44,10 @@ export function MessageList({
 
     const firstId = messages[0]._id
     const lastMessage = messages[messages.length - 1]
-    const { firstId: prevFirst, lastId: prevLast, height } = prev.current
+    const { firstId: prevFirst, lastId: prevLast } = prev.current
 
     if (prevFirst && firstId !== prevFirst && lastMessage._id === prevLast) {
-      el.scrollTop += el.scrollHeight - height
+      el.scrollTop += el.scrollHeight - heightBeforeLoad.current
     } else if (lastMessage._id !== prevLast) {
       const mine = getSenderId(lastMessage) === currentUserId
       if (!prevLast || stickToBottom.current || mine) {
@@ -53,8 +55,16 @@ export function MessageList({
       }
     }
 
-    prev.current = { firstId, lastId: lastMessage._id, height: el.scrollHeight }
+    prev.current = { firstId, lastId: lastMessage._id }
   }, [messages, currentUserId])
+
+  // Remember the height just before older messages are fetched, so the
+  // layout effect can keep the same message under the cursor afterwards.
+  // Measured here (not in the effect) so late-loading avatars can't skew it.
+  function loadOlder() {
+    heightBeforeLoad.current = containerRef.current?.scrollHeight ?? 0
+    query.fetchNextPage()
+  }
 
   function handleScroll() {
     const el = containerRef.current
@@ -105,7 +115,7 @@ export function MessageList({
           <Button
             variant="outline"
             size="sm"
-            onClick={() => query.fetchNextPage()}
+            onClick={loadOlder}
             disabled={query.isFetchingNextPage}
           >
             {query.isFetchingNextPage && <Loader2 className="animate-spin" />}
