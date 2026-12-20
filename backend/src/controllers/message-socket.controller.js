@@ -6,11 +6,13 @@ import {
 
 export default function messageHandlers(io, socket) {
   async function createMessageHandler(data, cb) {
-    console.log(data, typeof data);
+    const { channelId } = data;
 
     const messageResponse = await createMessageService(data);
 
-    socket.broadcast.emit(NEW_MESSAGE_RECEIVED_EVENT, messageResponse);
+    // socket.broadcast.emit(NEW_MESSAGE_RECEIVED_EVENT, messageResponse);
+
+    io.to(channelId).emit(NEW_MESSAGE_RECEIVED_EVENT, messageResponse);
 
     cb({
       success: true,

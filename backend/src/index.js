@@ -6,6 +6,7 @@ import { Server } from 'socket.io';
 import app from './app.js';
 import connectDB from './config/db-config.js';
 import { PORT } from './config/server-config.js';
+import channelSocketHandlers from './controllers/channel-socket.controller.js';
 import messageHandlers from './controllers/message-socket.controller.js';
 
 const server = createServer(app);
@@ -14,6 +15,7 @@ const io = new Server(server);
 
 io.on('connection', (socket) => {
   messageHandlers(io, socket);
+  channelSocketHandlers(io, socket);
 });
 
 async function startServer() {
