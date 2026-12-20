@@ -7,13 +7,7 @@ import workspaceRepository from '../repository/workspace.repository.js';
 import { generateJoinCode } from '../utils/common/join-code.js';
 import { workspaceJoinMail } from '../utils/common/mail-object.js';
 import ClientError from '../utils/errors/client.error.js';
-
-const notFoundError = (message) =>
-  new ClientError({
-    explanation: 'Invalid data sent from client',
-    message,
-    statusCode: StatusCodes.NOT_FOUND
-  });
+import { notFoundError } from '../utils/errors/client-errors.js';
 
 const isUserAdminOfWorkspace = (workspace, userId) =>
   workspace.members.find(

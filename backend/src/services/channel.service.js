@@ -1,15 +1,9 @@
-import { StatusCodes } from 'http-status-codes';
-
 import channelRepository from '../repository/channel.repository.js';
-import ClientError from '../utils/errors/client.error.js';
+import {
+  forbiddenError,
+  notFoundError
+} from '../utils/errors/client-errors.js';
 import { isUserMemberOfWorkspace } from './workspace.service.js';
-
-const notFoundError = (message) =>
-  new ClientError({
-    explanation: 'Invalid data sent from client',
-    message,
-    statusCode: StatusCodes.NOT_FOUND
-  });
 
 export const getChannelByIdService = async (channelId, userId) => {
   try {
@@ -23,11 +17,7 @@ export const getChannelByIdService = async (channelId, userId) => {
     const isMember = isUserMemberOfWorkspace(channel?.workspaceId, userId);
 
     if (!isMember)
-      throw new ClientError({
-        explanation: 'Invalid data sent from client',
-        message: 'You are not authorized to view this channel',
-        statusCode: StatusCodes.FORBIDDEN
-      });
+      throw forbiddenError('You are not authorized to view this channel');
 
     return channel;
   } catch (err) {

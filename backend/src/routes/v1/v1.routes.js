@@ -1,6 +1,7 @@
 import { Router } from 'express';
 
 import channelRouter from './channel.routes.js';
+import memberRouter from './member.routes.js';
 import userRouter from './user.routes.js';
 import workspaceRouter from './workspace.routes.js';
 
@@ -11,5 +12,7 @@ v1Router.use('/users', userRouter);
 v1Router.use('/workspace', workspaceRouter);
 
 v1Router.use('/channels', channelRouter);
+
+v1Router.use('/members', memberRouter);
 
 export default v1Router;
