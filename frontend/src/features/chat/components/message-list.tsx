@@ -1,5 +1,5 @@
 import { Loader2, MessageSquareDashed, RotateCw } from "lucide-react"
-import { Fragment, useLayoutEffect, useRef } from "react"
+import { Fragment, useLayoutEffect, useMemo, useRef } from "react"
 
 import { EmptyState } from "@/components/common/empty-state"
 import { Button } from "@/components/ui/button"
@@ -27,7 +27,7 @@ export function MessageList({
   currentUserId,
 }: Props) {
   const query = useMessages(channelId)
-  const messages = query.data ?? []
+  const messages = useMemo(() => query.data ?? [], [query.data])
 
   const containerRef = useRef<HTMLDivElement>(null)
   const stickToBottom = useRef(true)
@@ -97,7 +97,8 @@ export function MessageList({
     <div
       ref={containerRef}
       onScroll={handleScroll}
-      className="flex-1 overflow-y-auto pb-4"
+      // overflow-anchor off: we restore the scroll position ourselves when older pages load
+      className="flex-1 overflow-y-auto pb-4 [overflow-anchor:none]"
     >
       {query.hasNextPage ? (
         <div className="flex justify-center p-3">

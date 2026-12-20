@@ -1,5 +1,5 @@
 import { Check, LogOut, Monitor, Moon, Sun, UserRound } from "lucide-react"
-import { useTheme } from "next-themes"
+import { useTheme } from "@/stores/theme.store"
 import { toast } from "sonner"
 
 import { UserAvatar } from "@/components/common/user-avatar"

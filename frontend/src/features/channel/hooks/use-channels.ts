@@ -1,8 +1,7 @@
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query"
 
-import { channelApi, workspaceApi } from "@/api"
+import { channelApi, workspaceApi, type ChannelWithMessages } from "@/api"
 import { queryKeys } from "@/lib/query-keys"
-import type { Channel } from "@/types/api"
 
 /**
  * A workspace only lists channel ids, so fetch each channel for its name.
@@ -18,7 +17,7 @@ export function useChannels(channelIds: string[]) {
     combine: (results) => {
       const channels = results
         .map((r) => r.data)
-        .filter((c): c is Channel => Boolean(c))
+        .filter((c): c is ChannelWithMessages => Boolean(c))
         .sort(
           (a, b) =>
             Number(b.name === "general") - Number(a.name === "general")
