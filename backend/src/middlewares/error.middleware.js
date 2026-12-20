@@ -1,0 +1,40 @@
+import { NODE_ENV } from '../config/server-config.js';
+import { customErrorResponse } from '../utils/common/response-object.js';
+import { notFoundError } from '../utils/errors/client-errors.js';
+import { normalizeError } from '../utils/errors/error-mapper.js';
+
+// Mounted after all routes: anything that no route handled is a 404
+export const notFoundHandler = (req, res, next) =>
+  next(notFoundError(`Route not found: ${req.method} ${req.originalUrl}`));
+
+// The single place errors become HTTP responses. Express 5 forwards errors
+// thrown (or rejected) in async handlers here, so controllers, services and
+// middlewares can just throw instead of wrapping everything in try/catch.
+// The 4-argument signature is what makes express treat this as an error handler.
+
+export const errorHandler = (err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  const { statusCode, message, explanation } = normalizeError(err);
+
+  if (statusCode >= 500) {
+    console.error(`[${req.method} ${req.originalUrl}]`, err);
+  } else {
+    console.log(`[${req.method} ${req.originalUrl}] ${statusCode} ${message}`);
+  }
+
+  return res.status(statusCode).json(
+    customErrorResponse({
+      message,
+      // Only expose internals while developing
+      explanation:
+        explanation ??
+        (statusCode >= 500 && NODE_ENV !== 'production'
+          ? err?.message
+          : undefined) ??
+        {}
+    })
+  );
+};

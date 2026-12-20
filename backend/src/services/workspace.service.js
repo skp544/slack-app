@@ -100,90 +100,65 @@ export const createWorkspaceService = async (workspaceData) => {
 };
 
 export const getWorkspaceUserIsMemberOfService = async (userId) => {
-  try {
-    const response =
-      await workspaceRepository.fetchAllWorkspaceByMemberId(userId);
+  const response =
+    await workspaceRepository.fetchAllWorkspaceByMemberId(userId);
 
-    return response;
-  } catch (err) {
-    console.log('Get workspace user is number of the service error', err);
-
-    throw err;
-  }
+  return response;
 };
 
 export const deleteWorkspaceService = async (workspaceId, userId) => {
-  try {
-    const workspace = await workspaceRepository.getById(workspaceId);
+  const workspace = await workspaceRepository.getById(workspaceId);
 
-    if (!workspace) throw notFoundError('Workspace not found');
+  if (!workspace) throw notFoundError('Workspace not found');
 
-    // memberId is an ObjectId while userId is a string, so compare as strings
-    const isAllowed = isUserAdminOfWorkspace(workspace, userId);
+  // memberId is an ObjectId while userId is a string, so compare as strings
+  const isAllowed = isUserAdminOfWorkspace(workspace, userId);
 
-    if (!isAllowed)
-      throw new ClientError({
-        explanation: 'Invalid data sent from client',
-        message: 'You are not authorized to delete this workspace',
-        statusCode: StatusCodes.FORBIDDEN
-      });
+  if (!isAllowed)
+    throw new ClientError({
+      explanation: 'Invalid data sent from client',
+      message: 'You are not authorized to delete this workspace',
+      statusCode: StatusCodes.FORBIDDEN
+    });
 
-    await channelRepository.deleteManyChannels(workspace.channels);
+  await channelRepository.deleteManyChannels(workspace.channels);
 
-    return await workspaceRepository.delete(workspaceId);
-  } catch (err) {
-    console.log('delete workspace  service error', err);
-
-    throw err;
-  }
+  return await workspaceRepository.delete(workspaceId);
 };
 
 export const getWorkspaceService = async (workspaceId, userId) => {
-  try {
-    const workspace = await workspaceRepository.getById(workspaceId);
+  const workspace = await workspaceRepository.getById(workspaceId);
 
-    if (!workspace) throw notFoundError('Workspace not found');
+  if (!workspace) throw notFoundError('Workspace not found');
 
-    // memberId is an ObjectId while userId is a string, so compare as strings
-    const isAllowed = isUserMemberOfWorkspace(workspace, userId);
+  // memberId is an ObjectId while userId is a string, so compare as strings
+  const isAllowed = isUserMemberOfWorkspace(workspace, userId);
 
-    if (!isAllowed)
-      throw new ClientError({
-        explanation: 'Invalid data sent from client',
-        message: 'You are not authorized to view this workspace',
-        statusCode: StatusCodes.FORBIDDEN
-      });
+  if (!isAllowed)
+    throw new ClientError({
+      explanation: 'Invalid data sent from client',
+      message: 'You are not authorized to view this workspace',
+      statusCode: StatusCodes.FORBIDDEN
+    });
 
-    return workspace;
-  } catch (err) {
-    console.log('get workspace  service error', err);
-
-    throw err;
-  }
+  return workspace;
 };
 
 export const getWorkspaceByJoinCodeService = async (joinCode, userId) => {
-  try {
-    const workspace =
-      await workspaceRepository.getWorkspaceByJoinCode(joinCode);
+  const workspace = await workspaceRepository.getWorkspaceByJoinCode(joinCode);
 
-    if (!workspace) throw notFoundError('Workspace not found');
+  if (!workspace) throw notFoundError('Workspace not found');
 
-    const isMember = isUserMemberOfWorkspace(workspace, userId);
+  const isMember = isUserMemberOfWorkspace(workspace, userId);
 
-    if (!isMember)
-      throw new ClientError({
-        explanation: 'Invalid data sent from client',
-        message: 'You are not authorized to view this workspace',
-        statusCode: StatusCodes.FORBIDDEN
-      });
+  if (!isMember)
+    throw new ClientError({
+      explanation: 'Invalid data sent from client',
+      message: 'You are not authorized to view this workspace',
+      statusCode: StatusCodes.FORBIDDEN
+    });
 
-    return workspace;
-  } catch (err) {
-    console.log('get workspace joincode   service error', err);
-
-    throw err;
-  }
+  return workspace;
 };
 
 export const updateWorkspaceService = async (
@@ -191,36 +166,25 @@ export const updateWorkspaceService = async (
   workspaceData,
   userId
 ) => {
-  try {
-    const workspace = await workspaceRepository.getById(workspaceId);
+  const workspace = await workspaceRepository.getById(workspaceId);
 
-    if (!workspace) throw notFoundError('Workspace not found');
+  if (!workspace) throw notFoundError('Workspace not found');
 
-    const isAllowed = isUserAdminOfWorkspace(workspace, userId);
+  const isAllowed = isUserAdminOfWorkspace(workspace, userId);
 
-    if (!isAllowed)
-      throw new ClientError({
-        explanation: 'Invalid data sent from client',
-        message: 'You are not authorized to update the workspace',
-        statusCode: StatusCodes.FORBIDDEN
-      });
+  if (!isAllowed)
+    throw new ClientError({
+      explanation: 'Invalid data sent from client',
+      message: 'You are not authorized to update the workspace',
+      statusCode: StatusCodes.FORBIDDEN
+    });
 
-    const updatedWorkspace = await workspaceRepository.update(
-      workspaceId,
-      workspaceData
-    );
+  const updatedWorkspace = await workspaceRepository.update(
+    workspaceId,
+    workspaceData
+  );
 
-    return updatedWorkspace;
-  } catch (err) {
-    console.log('update workspace    service error', err);
-
-    // Renaming to a name another workspace already uses
-    if (err.code === 11000 && err.keyPattern?.name) {
-      throw workspaceNameTakenError();
-    }
-
-    throw err;
-  }
+  return updatedWorkspace;
 };
 
 export const addMemberToWorkspaceService = async (

@@ -4,43 +4,33 @@ import {
   NEW_MESSAGE_EVENT,
   NEW_MESSAGE_RECEIVED_EVENT
 } from '../utils/common/event-constants.js';
+import { socketEventHandler } from '../utils/common/socket-wrappers.js';
 
 export default function messageHandlers(io, socket) {
-  async function createMessageHandler(data, cb) {
-    try {
-      const { channelId, body, image } = data ?? {};
+  // Errors thrown here are reported to the client by socketEventHandler
+  const createMessageHandler = socketEventHandler(async (data, cb) => {
+    const { channelId, body, image } = data ?? {};
 
-      const channel = await assertChannelAccessService(
-        channelId,
-        socket.userId
-      );
+    const channel = await assertChannelAccessService(channelId, socket.userId);
 
-      // senderId comes from the authenticated socket and workspaceId from
-      // the channel itself, so neither can be spoofed by the client
-      const messageResponse = await createMessageService({
-        body,
-        image,
-        channelId,
-        senderId: socket.userId,
-        workspaceId: channel.workspaceId._id
-      });
+    // senderId comes from the authenticated socket and workspaceId from
+    // the channel itself, so neither can be spoofed by the client
+    const messageResponse = await createMessageService({
+      body,
+      image,
+      channelId,
+      senderId: socket.userId,
+      workspaceId: channel.workspaceId._id
+    });
 
-      io.to(channelId).emit(NEW_MESSAGE_RECEIVED_EVENT, messageResponse);
+    io.to(channelId).emit(NEW_MESSAGE_RECEIVED_EVENT, messageResponse);
 
-      cb?.({
-        success: true,
-        message: 'successfully created message',
-        data: messageResponse
-      });
-    } catch (err) {
-      console.log('Error in create message handler: ', err);
-
-      cb?.({
-        success: false,
-        message: err.message || 'Could not create the message'
-      });
-    }
-  }
+    cb?.({
+      success: true,
+      message: 'successfully created message',
+      data: messageResponse
+    });
+  });
 
   socket.on(NEW_MESSAGE_EVENT, createMessageHandler);
 }

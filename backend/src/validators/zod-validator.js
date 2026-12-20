@@ -1,26 +1,8 @@
-import { StatusCodes } from 'http-status-codes';
-
-import { customErrorResponse } from '../utils/common/response-object.js';
-
+// A failed parse throws a ZodError, which the global error middleware
+// turns into a 400 with the list of issues
 export const validate = (schema) => {
   return async (req, res, next) => {
-    try {
-      await schema.parseAsync(req.body);
-      next();
-    } catch (err) {
-      if (!err.issues) {
-        return next(err);
-      }
-
-      const explanation = err.issues.map(
-        (issue) => `${issue.path.join('.')}: ${issue.message}`
-      );
-
-      res
-        .status(StatusCodes.BAD_REQUEST)
-        .json(
-          customErrorResponse({ message: 'Validation error', explanation })
-        );
-    }
+    await schema.parseAsync(req.body);
+    next();
   };
 };

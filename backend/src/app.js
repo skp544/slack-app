@@ -9,6 +9,10 @@ import {
   BULL_BOARD_PATH,
   bullBoardRouter
 } from './config/bull-board-config.js';
+import {
+  errorHandler,
+  notFoundHandler
+} from './middlewares/error.middleware.js';
 import apiRouter from './routes/api.routes.js';
 
 const app = express();
@@ -28,5 +32,9 @@ app.get('/ping', (req, res) => {
 });
 
 app.use('/api', apiRouter);
+
+// Must stay last: unmatched routes -> 404, then every error -> JSON response
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;
