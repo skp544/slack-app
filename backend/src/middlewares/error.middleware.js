@@ -1,5 +1,5 @@
 import { NODE_ENV } from '../config/server-config.js';
-import { customErrorResponse } from '../utils/common/response-object.js';
+import { errorResponse } from '../utils/common/response-object.js';
 import { notFoundError } from '../utils/errors/client-errors.js';
 import { normalizeError } from '../utils/errors/error-mapper.js';
 
@@ -25,16 +25,16 @@ export const errorHandler = (err, req, res, next) => {
     console.log(`[${req.method} ${req.originalUrl}] ${statusCode} ${message}`);
   }
 
-  return res.status(statusCode).json(
-    customErrorResponse({
-      message,
-      // Only expose internals while developing
-      explanation:
-        explanation ??
-        (statusCode >= 500 && NODE_ENV !== 'production'
-          ? err?.message
-          : undefined) ??
-        {}
-    })
-  );
+  return errorResponse({
+    res,
+    statusCode,
+    message,
+    // errorResponse falls back to `message` when this is undefined. Unknown
+    // errors only expose their real message while developing.
+    explanation:
+      explanation ??
+      (statusCode >= 500 && NODE_ENV !== 'production'
+        ? err?.message
+        : undefined)
+  });
 };

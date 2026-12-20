@@ -18,7 +18,7 @@ export const socketEventHandler = (handler) => async (data, cb) => {
     }
 
     if (typeof cb === 'function') {
-      cb({ success: false, message, statusCode, err: explanation ?? {} });
+      cb({ success: false, message, statusCode, explanation });
     }
   }
 };

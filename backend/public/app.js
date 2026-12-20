@@ -55,7 +55,9 @@ async function api(method, path, body) {
     log(`${res.status} ${label}`, res.ok, json);
 
     if (!res.ok) {
-      const detail = Array.isArray(json.err) ? `: ${json.err.join(', ')}` : '';
+      const detail = Array.isArray(json.explanation)
+        ? `: ${json.explanation.join(', ')}`
+        : '';
       throw new Error((json.message || res.statusText) + detail);
     }
     return json.data;

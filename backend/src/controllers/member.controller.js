@@ -1,5 +1,3 @@
-import { StatusCodes } from 'http-status-codes';
-
 import { isMemberPartOfWorkspaceService } from '../services/member.service.js';
 import { successResponse } from '../utils/common/response-object.js';
 
@@ -9,7 +7,9 @@ export const isMemberPartOfWorkspace = async (req, res) => {
     req.user
   );
 
-  return res
-    .status(StatusCodes.OK)
-    .json(successResponse(response, 'fetched successfully'));
+  return successResponse({
+    res,
+    data: response,
+    message: 'fetched successfully'
+  });
 };

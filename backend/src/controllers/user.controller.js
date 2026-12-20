@@ -6,15 +6,20 @@ import { successResponse } from '../utils/common/response-object.js';
 export const signUp = async (req, res) => {
   const user = await signupService(req.body);
 
-  return res
-    .status(StatusCodes.CREATED)
-    .json(successResponse(user, 'User created successfully'));
+  return successResponse({
+    res,
+    statusCode: StatusCodes.CREATED,
+    data: user,
+    message: 'User created successfully'
+  });
 };
 
 export const signIn = async (req, res) => {
   const response = await signinService(req.body);
 
-  return res
-    .status(StatusCodes.OK)
-    .json(successResponse(response, 'User Signed in Successfully'));
+  return successResponse({
+    res,
+    data: response,
+    message: 'User Signed in Successfully'
+  });
 };

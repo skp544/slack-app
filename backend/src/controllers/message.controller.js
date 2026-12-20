@@ -1,5 +1,3 @@
-import { StatusCodes } from 'http-status-codes';
-
 import { getMessageService } from '../services/message.service.js';
 import { successResponse } from '../utils/common/response-object.js';
 
@@ -16,7 +14,9 @@ export const getMessages = async (req, res) => {
     req.user
   );
 
-  return res
-    .status(StatusCodes.OK)
-    .json(successResponse(messages, 'Messages fetched successfully!'));
+  return successResponse({
+    res,
+    data: messages,
+    message: 'Messages fetched successfully!'
+  });
 };

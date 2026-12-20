@@ -18,17 +18,22 @@ export const createWorkspace = async (req, res) => {
     owner: req.user
   });
 
-  return res
-    .status(StatusCodes.CREATED)
-    .json(successResponse(response, 'workspace created successfully'));
+  return successResponse({
+    res,
+    statusCode: StatusCodes.CREATED,
+    data: response,
+    message: 'workspace created successfully'
+  });
 };
 
 export const getWorkspaceUserIsMemberOf = async (req, res) => {
   const response = await getWorkspaceUserIsMemberOfService(req.user);
 
-  return res
-    .status(StatusCodes.OK)
-    .json(successResponse(response, 'Workspace fetched successfully!'));
+  return successResponse({
+    res,
+    data: response,
+    message: 'Workspace fetched successfully!'
+  });
 };
 
 export const deleteWorkspace = async (req, res) => {
@@ -37,17 +42,21 @@ export const deleteWorkspace = async (req, res) => {
     req.user
   );
 
-  return res
-    .status(StatusCodes.OK)
-    .json(successResponse(response, 'Workspace deleted successfully'));
+  return successResponse({
+    res,
+    data: response,
+    message: 'Workspace deleted successfully'
+  });
 };
 
 export const getWorkspace = async (req, res) => {
   const response = await getWorkspaceService(req.params.workspaceId, req.user);
 
-  return res
-    .status(StatusCodes.OK)
-    .json(successResponse(response, 'Workspace fetched successfully'));
+  return successResponse({
+    res,
+    data: response,
+    message: 'Workspace fetched successfully'
+  });
 };
 
 export const getWorkspaceByJoinCode = async (req, res) => {
@@ -56,9 +65,11 @@ export const getWorkspaceByJoinCode = async (req, res) => {
     req.user
   );
 
-  return res
-    .status(StatusCodes.OK)
-    .json(successResponse(response, 'Workspace fetched successfully'));
+  return successResponse({
+    res,
+    data: response,
+    message: 'Workspace fetched successfully'
+  });
 };
 
 export const updateWorkspace = async (req, res) => {
@@ -71,9 +82,11 @@ export const updateWorkspace = async (req, res) => {
     req.user
   );
 
-  return res
-    .status(StatusCodes.OK)
-    .json(successResponse(response, 'Workspace updated successfully'));
+  return successResponse({
+    res,
+    data: response,
+    message: 'Workspace updated successfully'
+  });
 };
 
 export const addMemberToWorkspace = async (req, res) => {
@@ -84,9 +97,11 @@ export const addMemberToWorkspace = async (req, res) => {
     req.user
   );
 
-  return res
-    .status(StatusCodes.OK)
-    .json(successResponse(response, 'Member added to workspace successfully'));
+  return successResponse({
+    res,
+    data: response,
+    message: 'Member added to workspace successfully'
+  });
 };
 
 export const addChannelToWorkspace = async (req, res) => {
@@ -96,7 +111,9 @@ export const addChannelToWorkspace = async (req, res) => {
     req.user
   );
 
-  return res
-    .status(StatusCodes.OK)
-    .json(successResponse(response, 'Channel added to workspace successfully'));
+  return successResponse({
+    res,
+    data: response,
+    message: 'Channel added to workspace successfully'
+  });
 };
