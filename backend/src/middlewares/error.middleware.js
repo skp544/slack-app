@@ -1,3 +1,4 @@
+import logger from '../config/logger-config.js';
 import { NODE_ENV } from '../config/server-config.js';
 import { errorResponse } from '../utils/common/response-object.js';
 import { notFoundError } from '../utils/errors/client-errors.js';
@@ -20,9 +21,9 @@ export const errorHandler = (err, req, res, next) => {
   const { statusCode, message, explanation } = normalizeError(err);
 
   if (statusCode >= 500) {
-    console.error(`[${req.method} ${req.originalUrl}]`, err);
+    logger.error(`[${req.method} ${req.originalUrl}] ${message}`, err);
   } else {
-    console.log(`[${req.method} ${req.originalUrl}] ${statusCode} ${message}`);
+    logger.warn(`[${req.method} ${req.originalUrl}] ${statusCode} ${message}`);
   }
 
   return errorResponse({

@@ -1,3 +1,4 @@
+import logger from '../../config/logger-config.js';
 import { normalizeError } from '../errors/error-mapper.js';
 
 /**
@@ -12,9 +13,9 @@ export const socketEventHandler = (handler) => async (data, cb) => {
     const { statusCode, message, explanation } = normalizeError(err);
 
     if (statusCode >= 500) {
-      console.error('[socket event]', err);
+      logger.error(`[socket event] ${message}`, err);
     } else {
-      console.log(`[socket event] ${statusCode} ${message}`);
+      logger.warn(`[socket event] ${statusCode} ${message}`);
     }
 
     if (typeof cb === 'function') {
@@ -34,7 +35,7 @@ export const socketMiddleware = (handler) => async (socket, next) => {
     const { statusCode, message } = normalizeError(err);
 
     if (statusCode >= 500) {
-      console.error('[socket middleware]', err);
+      logger.error(`[socket middleware] ${message}`, err);
     }
 
     const socketError = new Error(message);

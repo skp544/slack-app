@@ -4,11 +4,13 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { StatusCodes } from 'http-status-codes';
+import morgan from 'morgan';
 
 import {
   BULL_BOARD_PATH,
   bullBoardRouter
 } from './config/bull-board-config.js';
+import { morganStream } from './config/logger-config.js';
 import {
   errorHandler,
   notFoundHandler
@@ -19,11 +21,19 @@ const app = express();
 
 app.use(cors());
 app.use(helmet());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
 // Playground UI (public/index.html)
 app.use(express.static(path.join(import.meta.dirname, '..', 'public')));
+
+// Request log: before the body parsers so malformed bodies are logged too,
+// and after static so asset requests don't flood it
+app.use(
+  morgan(':method :url :status :res[content-length] - :response-time ms', {
+    stream: morganStream
+  })
+);
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 app.use(BULL_BOARD_PATH, bullBoardRouter);
 

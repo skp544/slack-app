@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 
+import logger from './logger-config.js';
 import { DEV_DB_URL, NODE_ENV, PROD_DB_URL } from './server-config.js';
 
 export default async function connectDB() {
@@ -10,8 +11,8 @@ export default async function connectDB() {
       await mongoose.connect(PROD_DB_URL);
     }
 
-    console.log(`Connected to mongodb database from ${NODE_ENV} environment`);
+    logger.info(`Connected to mongodb database from ${NODE_ENV} environment`);
   } catch (err) {
-    console.error('Failed to connect to DB', err);
+    logger.error('Failed to connect to DB', err);
   }
 }
