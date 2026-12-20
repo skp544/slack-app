@@ -1,4 +1,5 @@
 import channelRepository from '../repository/channel.repository.js';
+import messageRepository from '../repository/message.repository.js';
 import {
   forbiddenError,
   notFoundError
@@ -19,7 +20,15 @@ export const getChannelByIdService = async (channelId, userId) => {
     if (!isMember)
       throw forbiddenError('You are not authorized to view this channel');
 
-    return channel;
+    const messages = await messageRepository.getPaginatedMessages(
+      {
+        channelId
+      },
+      1,
+      20
+    );
+
+    return { ...channel.toObject(), messages };
   } catch (err) {
     console.log('channel service err', err);
     throw err;
