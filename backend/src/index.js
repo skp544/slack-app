@@ -6,13 +6,14 @@ import { Server } from 'socket.io';
 import app from './app.js';
 import connectDB from './config/db-config.js';
 import { PORT } from './config/server-config.js';
+import messageHandlers from './controllers/message-socket.controller.js';
 
 const server = createServer(app);
 
 const io = new Server(server);
 
 io.on('connection', (socket) => {
-  console.log('a user connected', socket.id);
+  messageHandlers(io, socket);
 });
 
 async function startServer() {

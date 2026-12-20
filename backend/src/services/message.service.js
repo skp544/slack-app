@@ -1,7 +1,7 @@
 import channelRepository from '../repository/channel.repository.js';
 import messageRepository from '../repository/message.repository.js';
 import { unauthorizedError } from '../utils/errors/client-errors.js';
-import { isUserMemberOfWorkspace } from './workspace.service';
+import { isUserMemberOfWorkspace } from './workspace.service.js';
 
 export const getMessageService = async (messageParams, page, limit, userId) => {
   const channelDetails = await channelRepository.getChannelWithWorkspaceDetails(
@@ -23,4 +23,8 @@ export const getMessageService = async (messageParams, page, limit, userId) => {
     page,
     limit
   );
+};
+
+export const createMessageService = async (message) => {
+  return await messageRepository.create(message);
 };
